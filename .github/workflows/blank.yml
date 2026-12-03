@@ -1,0 +1,46 @@
+
+name: Build PT Cruiser Tuner APK
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Download project
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v4
+
+      - name: Install Android SDK components
+        run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: Extract project ZIP
+        run: unzip -q PT_Cruiser_Tuner_Cloud_Build.zip
+
+      - name: Build Android APK
+        working-directory: PT_Cruiser_Tuner_Android
+        run: gradle --no-daemon :app:assembleDebug
+
+      - name: Save APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: PT-Cruiser-Tuner-APK
+          path: PT_Cruiser_Tuner_Android/app/build/outputs/apk/debug/app-debug.apk
